@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY IDOL MAKER · 연습생 능력치 편집</title>
+<style>
+:root{--sky:#DCE4EF;--panel:#F7F9FC;--ink:#101D38;--cobalt:#164BFF;--edge:#9FBBF4;--dim:#485E8B;--loss:#D23B4A;--changed:#FFF3C4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:18px;margin:0 8px 0 0;font-weight:800;letter-spacing:.02em}
+header h1 b{color:#8FB0FF}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+select,input[type=search]{font:inherit;padding:5px 8px;border:1px solid var(--edge);border-radius:4px;background:#fff;color:var(--ink)}
+button{font:inherit;font-weight:700;padding:6px 12px;border:1.5px solid var(--cobalt);background:#fff;color:var(--cobalt);border-radius:4px;cursor:pointer;transform:skewX(-12deg)}
+button>span{display:inline-block;transform:skewX(12deg)}
+button.main{background:var(--cobalt);color:#fff}
+button.danger{border-color:var(--loss);color:var(--loss)}
+header button{border-color:#fff;background:transparent;color:#fff}
+header button.main{background:var(--cobalt);border-color:var(--cobalt)}
+#count{font-size:13px;color:#C9D6F5}
+#count b{color:#FFD86B}
+main{padding:14px;max-width:1500px;margin:0 auto}
+.summary{background:var(--panel);border:1px solid var(--edge);padding:10px 14px;margin-bottom:14px;overflow-x:auto}
+.summary h2{font-size:15px;margin:0 0 6px}
+.summary table{border-collapse:collapse;font-size:13px;min-width:520px}
+.summary td,.summary th{padding:3px 10px;text-align:right;border-bottom:1px solid #E3E9F4}
+.summary th:first-child,.summary td:first-child{text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--edge);display:flex;gap:10px;padding:10px;position:relative}
+.card.dirty{border-color:var(--cobalt);box-shadow:0 0 0 2px rgba(22,75,255,.25)}
+.photo{width:110px;flex:none}
+.photo img{width:110px;height:165px;object-fit:cover;display:block;background:#cfd8e6;cursor:zoom-in}
+.photo .id{font-size:12px;color:var(--dim);margin-top:4px;text-align:center}
+.body{flex:1;min-width:0}
+.top{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.top input.name{font:inherit;font-size:19px;font-weight:800;width:90px;border:0;border-bottom:1px solid var(--edge);background:transparent;color:var(--ink);padding:0 2px}
+.g{font-size:12px;padding:1px 6px;border-radius:3px;color:#fff;background:#7A8BB0}
+.g.f{background:#D2557A}.g.m{background:#3B6FD8}
+.grade{font:inherit;font-weight:800;padding:2px 4px}
+.age{width:46px;font:inherit;padding:2px 4px;border:1px solid var(--edge);border-radius:3px}
+.stat{display:grid;grid-template-columns:44px 1fr 48px;gap:6px;align-items:center;margin:3px 0}
+.stat label{font-size:13px;color:var(--dim)}
+.stat input[type=range]{width:100%;accent-color:var(--cobalt)}
+.stat input[type=number]{width:48px;font:inherit;font-weight:700;padding:1px 3px;border:1px solid var(--edge);border-radius:3px;text-align:right}
+.changed{background:var(--changed)!important}
+.was{font-size:11px;color:var(--loss);grid-column:2/4;margin-top:-4px}
+.total{font-size:13px;margin:4px 0;color:var(--dim)}
+.total b{color:var(--ink);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:12px;padding:2px 7px;border:1px solid var(--edge);border-radius:10px;cursor:pointer;user-select:none;color:var(--dim);background:#fff}
+.tag.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+textarea{width:100%;font:inherit;font-size:13px;margin-top:6px;border:1px solid var(--edge);border-radius:3px;padding:4px;min-height:30px;resize:vertical}
+.undo{position:absolute;top:8px;right:8px;font-size:12px;padding:2px 8px;display:none}
+.card.dirty .undo{display:inline-block}
+#zoom{position:fixed;inset:0;background:rgba(16,29,56,.85);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
+#zoom img{max-height:92vh;max-width:92vw}
+#help{background:var(--panel);border-left:4px solid var(--cobalt);padding:8px 12px;margin-bottom:14px;font-size:13px;line-height:1.6}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.photo,.photo img{width:92px}.photo img{height:138px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>MY IDOL MAKER <b>연습생 편집</b></h1>
+  <div class="bar">
+    <select id="fGender"><option value="">전체</option><option value="f">여자</option><option value="m">남자</option></select>
+    <select id="fGrade"><option value="">모든 등급</option></select>
+    <select id="sort">
+      <option value="id">번호순</option><option value="grade">등급순</option><option value="total">합계순</option>
+      <option value="vocal">보컬순</option><option value="dance">댄스순</option><option value="visual">비주얼순</option><option value="rap">랩순</option><option value="compose">작곡순</option>
+      <option value="age">나이순</option><option value="name">이름순</option>
+    </select>
+    <label style="font-size:13px"><input type="checkbox" id="fDirty"> 고친 것만</label>
+    <input type="search" id="q" placeholder="이름 찾기" size="8">
+  </div>
+  <div class="bar">
+    <span id="count"></span>
+    <button class="main" id="export"><span>수정본 내려받기</span></button>
+    <button id="import"><span>불러오기</span></button>
+    <button id="resetAll"><span>전부 되돌리기</span></button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+<main>
+  <div id="help">숫자를 바꾸면 이 브라우저에 바로 저장됩니다(다른 기기·브라우저와는 따로입니다). 고친 칸은 노란색, 원래 값은 빨간 글씨로 보입니다. 다 고치면 <b>수정본 내려받기</b>로 받은 <b>trainees-수정본.json</b> 파일을 Claude에게 주세요. 게임 자료 형식 그대로라 바로 넣을 수 있고, 메모와 바뀐 목록도 함께 들어 있습니다. 친구가 고친 수정본을 <b>불러오기</b>하면 그 사람이 바꾼 칸만 합쳐집니다(같은 칸이면 불러온 값이 이깁니다). 사진을 누르면 크게 보입니다.</div>
+  <div class="summary" id="summary"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<div id="zoom"><img alt=""></div>
+<script>
+const ORIGINAL = {
+  "rows": [
+    {"id": "f01", "name": "하린", "gender": "f", "grade": 1, "vocal": 28, "dance": 41, "visual": 40, "rap": 44, "compose": 45, "tags": ["4d", "perfect"], "real": true, "age": 20},
+    {"id": "f02", "name": "서윤", "gender": "f", "grade": 4, "vocal": 40, "dance": 48, "visual": 88, "rap": 62, "compose": 43, "tags": ["4d", "tsun"], "real": true, "age": 21},
+    {"id": "f03", "name": "지아", "gender": "f", "grade": 2, "vocal": 31, "dance": 35, "visual": 68, "rap": 45, "compose": 36, "tags": ["sensitive"], "real": true, "age": 22},
+    {"id": "f04", "name": "다온", "gender": "f", "grade": 3, "vocal": 62, "dance": 42, "visual": 60, "rap": 52, "compose": 40, "tags": ["sensitive"], "real": true, "age": 23},
+    {"id": "f05", "name": "채이", "gender": "f", "grade": 2, "vocal": 30, "dance": 28, "visual": 82, "rap": 41, "compose": 31, "tags": ["leader"], "real": true, "age": 24},
+    {"id": "f06", "name": "유나", "gender": "f", "grade": 0, "vocal": 19, "dance": 29, "visual": 28, "rap": 32, "compose": 14, "tags": ["lonely"], "real": true, "age": 20},
+    {"id": "f07", "name": "소율", "gender": "f", "grade": 2, "vocal": 36, "dance": 34, "visual": 56, "rap": 42, "compose": 31, "tags": ["lonely"], "real": true, "age": 21},
+    {"id": "f08", "name": "예린", "gender": "f", "grade": 1, "vocal": 26, "dance": 39, "visual": 35, "rap": 42, "compose": 34, "tags": ["easy", "sensitive"], "real": true, "age": 20},
+    {"id": "f09", "name": "나은", "gender": "f", "grade": 1, "vocal": 38, "dance": 28, "visual": 36, "rap": 41, "compose": 28, "tags": ["leader", "sensitive"], "real": true, "age": 23},
+    {"id": "f10", "name": "윤슬", "gender": "f", "grade": 2, "vocal": 26, "dance": 31, "visual": 72, "rap": 42, "compose": 36, "tags": ["maknae"], "real": true, "age": 20},
+    {"id": "f11", "name": "민서", "gender": "f", "grade": 1, "vocal": 15, "dance": 54, "visual": 52, "rap": 36, "compose": 25, "tags": ["4d", "lonely"], "real": true, "age": 20},
+    {"id": "f12", "name": "가은", "gender": "f", "grade": 1, "vocal": 42, "dance": 28, "visual": 30, "rap": 26, "compose": 35, "tags": ["leader", "easy"], "real": true, "age": 22},
+    {"id": "f13", "name": "혜원", "gender": "f", "grade": 1, "vocal": 27, "dance": 24, "visual": 70, "rap": 42, "compose": 23, "tags": ["leader"], "real": true, "age": 22},
+    {"id": "f14", "name": "아린", "gender": "f", "grade": 1, "vocal": 42, "dance": 27, "visual": 36, "rap": 34, "compose": 34, "tags": ["sensitive"], "real": true, "age": 20},
+    {"id": "f15", "name": "소담", "gender": "f", "grade": 2, "vocal": 43, "dance": 52, "visual": 42, "rap": 42, "compose": 27, "tags": ["maknae", "leader"], "real": true, "age": 20},
+    {"id": "f16", "name": "재이", "gender": "f", "grade": 1, "vocal": 41, "dance": 28, "visual": 37, "rap": 28, "compose": 34, "tags": ["4d", "rival"], "real": true, "age": 21},
+    {"id": "f17", "name": "도희", "gender": "f", "grade": 2, "vocal": 31, "dance": 55, "visual": 52, "rap": 48, "compose": 41, "tags": ["perfect"], "real": true, "age": 22},
+    {"id": "f18", "name": "은채", "gender": "f", "grade": 4, "vocal": 52, "dance": 64, "visual": 62, "rap": 67, "compose": 45, "tags": ["perfect"], "real": true, "age": 23},
+    {"id": "f19", "name": "보라", "gender": "f", "grade": 2, "vocal": 42, "dance": 58, "visual": 40, "rap": 43, "compose": 41, "tags": ["perfect"], "real": true, "age": 24},
+    {"id": "f20", "name": "미소", "gender": "f", "grade": 0, "vocal": 24, "dance": 32, "visual": 26, "rap": 35, "compose": 23, "tags": ["mood", "tsun"], "real": true, "age": 20},
+    {"id": "f21", "name": "루다", "gender": "f", "grade": 0, "vocal": 17, "dance": 22, "visual": 38, "rap": 24, "compose": 24, "tags": ["tsun"], "real": true, "age": 20},
+    {"id": "f22", "name": "가윤", "gender": "f", "grade": 1, "vocal": 18, "dance": 20, "visual": 66, "rap": 30, "compose": 19, "tags": ["perfect"], "real": true, "age": 21},
+    {"id": "f23", "name": "온유", "gender": "f", "grade": 3, "vocal": 44, "dance": 58, "visual": 44, "rap": 41, "compose": 37, "tags": ["lonely", "maknae"], "real": true, "age": 20},
+    {"id": "f24", "name": "보미", "gender": "f", "grade": 3, "vocal": 41, "dance": 44, "visual": 76, "rap": 55, "compose": 30, "tags": ["tsun"], "real": true, "age": 22},
+    {"id": "f25", "name": "한별", "gender": "f", "grade": 3, "vocal": 70, "dance": 52, "visual": 34, "rap": 50, "compose": 47, "tags": ["leader", "lonely"], "real": true, "age": 23},
+    {"id": "f26", "name": "이솔", "gender": "f", "grade": 0, "vocal": 11, "dance": 14, "visual": 55, "rap": 22, "compose": 30, "tags": ["perfect", "4d"], "real": true, "age": 20},
+    {"id": "f27", "name": "연우", "gender": "f", "grade": 0, "vocal": 32, "dance": 22, "visual": 22, "rap": 17, "compose": 24, "tags": ["mood", "4d"], "real": true, "age": 21},
+    {"id": "f28", "name": "나래", "gender": "f", "grade": 2, "vocal": 56, "dance": 28, "visual": 54, "rap": 47, "compose": 45, "tags": ["easy", "rival"], "real": true, "age": 23},
+    {"id": "f29", "name": "새봄", "gender": "f", "grade": 0, "vocal": 20, "dance": 23, "visual": 24, "rap": 27, "compose": 19, "tags": ["maknae", "4d"], "real": true, "age": 20},
+    {"id": "f30", "name": "단비", "gender": "f", "grade": 3, "vocal": 44, "dance": 61, "visual": 50, "rap": 55, "compose": 44, "tags": ["tsun"], "real": true, "age": 23},
+    {"id": "f31", "name": "하늘", "gender": "f", "grade": 1, "vocal": 12, "dance": 52, "visual": 50, "rap": 38, "compose": 21, "tags": ["4d"], "real": true, "age": 21},
+    {"id": "f32", "name": "여름", "gender": "f", "grade": 4, "vocal": 63, "dance": 78, "visual": 60, "rap": 64, "compose": 54, "tags": ["perfect", "easy"], "real": true, "age": 23},
+    {"id": "f33", "name": "솔아", "gender": "f", "grade": 3, "vocal": 44, "dance": 47, "visual": 66, "rap": 46, "compose": 28, "tags": ["tsun", "leader"], "real": true, "age": 24},
+    {"id": "f34", "name": "아라", "gender": "f", "grade": 0, "vocal": 22, "dance": 38, "visual": 37, "rap": 35, "compose": 23, "tags": ["sensitive"], "real": true, "age": 20},
+    {"id": "f35", "name": "해나", "gender": "f", "grade": 3, "vocal": 46, "dance": 44, "visual": 74, "rap": 55, "compose": 51, "tags": ["4d", "sensitive"], "real": true, "age": 21},
+    {"id": "f36", "name": "라희", "gender": "f", "grade": 0, "vocal": 19, "dance": 36, "visual": 35, "rap": 27, "compose": 17, "tags": ["lonely"], "real": true, "age": 21},
+    {"id": "f37", "name": "별하", "gender": "f", "grade": 2, "vocal": 38, "dance": 52, "visual": 40, "rap": 37, "compose": 34, "tags": ["easy", "mood"], "real": true, "age": 20},
+    {"id": "f38", "name": "다미", "gender": "f", "grade": 4, "vocal": 76, "dance": 63, "visual": 62, "rap": 70, "compose": 49, "tags": ["mood", "leader"], "real": true, "age": 22},
+    {"id": "f39", "name": "유하", "gender": "f", "grade": 2, "vocal": 42, "dance": 54, "visual": 42, "rap": 46, "compose": 39, "tags": ["perfect", "easy"], "real": true, "age": 22},
+    {"id": "f40", "name": "시온", "gender": "f", "grade": 1, "vocal": 42, "dance": 31, "visual": 36, "rap": 29, "compose": 28, "tags": ["perfect"], "real": true, "age": 20},
+    {"id": "m01", "name": "도윤", "gender": "m", "grade": 1, "vocal": 33, "dance": 46, "visual": 40, "rap": 35, "compose": 35, "tags": ["easy", "tsun"], "real": true, "age": 21},
+    {"id": "m02", "name": "시우", "gender": "m", "grade": 0, "vocal": 16, "dance": 14, "visual": 56, "rap": 21, "compose": 19, "tags": ["rival", "4d"], "real": true, "age": 20},
+    {"id": "m03", "name": "하준", "gender": "m", "grade": 4, "vocal": 50, "dance": 44, "visual": 90, "rap": 62, "compose": 52, "tags": ["maknae", "4d"], "real": true, "age": 19},
+    {"id": "m04", "name": "지호", "gender": "m", "grade": 2, "vocal": 27, "dance": 25, "visual": 84, "rap": 43, "compose": 27, "tags": ["easy", "4d"], "real": true, "age": 22},
+    {"id": "m05", "name": "건우", "gender": "m", "grade": 0, "vocal": 31, "dance": 18, "visual": 22, "rap": 19, "compose": 23, "tags": ["rival"], "real": true, "age": 23},
+    {"id": "m06", "name": "태오", "gender": "m", "grade": 2, "vocal": 27, "dance": 30, "visual": 70, "rap": 34, "compose": 38, "tags": ["sensitive", "4d"], "real": true, "age": 21},
+    {"id": "m07", "name": "마루", "gender": "m", "grade": 2, "vocal": 55, "dance": 30, "visual": 52, "rap": 47, "compose": 38, "tags": ["easy"], "real": true, "age": 24},
+    {"id": "m09", "name": "준서", "gender": "m", "grade": 1, "vocal": 43, "dance": 32, "visual": 36, "rap": 46, "compose": 30, "tags": ["lonely", "easy"], "real": true, "age": 22},
+    {"id": "m10", "name": "유찬", "gender": "m", "grade": 2, "vocal": 50, "dance": 37, "visual": 44, "rap": 44, "compose": 47, "tags": ["sensitive", "perfect"], "real": true, "age": 21},
+    {"id": "m11", "name": "민재", "gender": "m", "grade": 2, "vocal": 27, "dance": 52, "visual": 50, "rap": 40, "compose": 24, "tags": ["leader", "maknae"], "real": true, "age": 19},
+    {"id": "m12", "name": "동하", "gender": "m", "grade": 3, "vocal": 64, "dance": 48, "visual": 52, "rap": 49, "compose": 48, "tags": ["sensitive"], "real": true, "age": 23},
+    {"id": "m14", "name": "은호", "gender": "m", "grade": 1, "vocal": 13, "dance": 14, "visual": 68, "rap": 32, "compose": 20, "tags": ["tsun", "easy"], "real": true, "age": 20},
+    {"id": "m15", "name": "무진", "gender": "m", "grade": 3, "vocal": 46, "dance": 43, "visual": 78, "rap": 53, "compose": 46, "tags": ["lonely"], "real": true, "age": 22},
+    {"id": "m16", "name": "재윤", "gender": "m", "grade": 1, "vocal": 43, "dance": 34, "visual": 38, "rap": 46, "compose": 36, "tags": ["perfect", "leader"], "real": true, "age": 24},
+    {"id": "m18", "name": "한결", "gender": "m", "grade": 1, "vocal": 39, "dance": 27, "visual": 29, "rap": 32, "compose": 27, "tags": ["perfect", "maknae"], "real": true, "age": 19},
+    {"id": "m19", "name": "규빈", "gender": "m", "grade": 0, "vocal": 19, "dance": 31, "visual": 24, "rap": 22, "compose": 20, "tags": ["leader"], "real": true, "age": 21},
+    {"id": "m20", "name": "승민", "gender": "m", "grade": 0, "vocal": 33, "dance": 22, "visual": 26, "rap": 29, "compose": 26, "tags": ["perfect"], "real": true, "age": 22},
+    {"id": "m22", "name": "다율", "gender": "m", "grade": 2, "vocal": 38, "dance": 51, "visual": 50, "rap": 54, "compose": 34, "tags": ["4d"], "real": true, "age": 21},
+    {"id": "m23", "name": "강산", "gender": "m", "grade": 4, "vocal": 84, "dance": 62, "visual": 34, "rap": 53, "compose": 54, "tags": ["mood", "easy"], "real": true, "age": 25},
+    {"id": "m28", "name": "석현", "gender": "m", "grade": 1, "vocal": 31, "dance": 44, "visual": 31, "rap": 37, "compose": 32, "tags": ["perfect", "lonely"], "real": true, "age": 21}
+  ]
+};
+const GRADES = "DCBAS";
+const STATS = [["vocal","보컬"],["dance","댄스"],["visual","비주얼"],["rap","랩"],["compose","작곡"]];
+const TAGS = {leader:"리더형",mood:"분위기 메이커","4d":"4차원",sensitive:"예민함",rival:"승부욕",maknae:"막내미",perfect:"완벽주의",easy:"느긋함",tsun:"츤데레",lonely:"외로움 많음"};
+const KEY = "idolmaker-trainee-edit-v1";
+const orig = {}; ORIGINAL.rows.forEach(r => orig[r.id] = r);
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) {}
+let cur = ORIGINAL.rows.map(r => Object.assign(JSON.parse(JSON.stringify(r)), saved.rows && saved.rows[r.id] || {}));
+let memo = saved.memo || {};
+const byId = id => cur.find(r => r.id === id);
+const total = r => STATS.reduce((s,[k]) => s + (+r[k]||0), 0);
+function same(a,b){ return JSON.stringify(a) === JSON.stringify(b); }
+function diffOf(r){ const o = orig[r.id], d = {}; for (const k in r) if (!same(r[k], o[k])) d[k] = r[k]; return d; }
+function save(){
+  const rows = {}; cur.forEach(r => { const d = diffOf(r); if (Object.keys(d).length) rows[r.id] = d; });
+  localStorage.setItem(KEY, JSON.stringify({rows, memo}));
+  updateCount(); drawSummary();
+}
+function dirtyIds(){ return cur.filter(r => Object.keys(diffOf(r)).length || (memo[r.id]||"").trim()).map(r => r.id); }
+function updateCount(){
+  const n = cur.filter(r => Object.keys(diffOf(r)).length).length;
+  document.getElementById("count").innerHTML = `${cur.length}명 · 고친 연습생 <b>${n}</b>명`;
+}
+for (let i = 0; i < 5; i++) document.getElementById("fGrade").insertAdjacentHTML("beforeend", `<option value="${i}">${GRADES[i]}등급</option>`);
+
+function drawSummary(){
+  let h = "<h2>등급별 평균 (지금 값)</h2><table><tr><th>등급</th><th>인원</th>" + STATS.map(s => `<th>${s[1]}</th>`).join("") + "<th>합계</th></tr>";
+  for (let g = 4; g >= 0; g--) {
+    const rs = cur.filter(r => r.grade === g); if (!rs.length) continue;
+    const avg = f => (rs.reduce((s,r) => s + f(r), 0) / rs.length).toFixed(0);
+    h += `<tr><td><b>${GRADES[g]}</b></td><td>${rs.length}</td>` + STATS.map(([k]) => `<td>${avg(r => r[k])}</td>`).join("") + `<td><b>${avg(total)}</b></td></tr>`;
+  }
+  document.getElementById("summary").innerHTML = h + "</table>";
+}
+
+function card(r){
+  const o = orig[r.id], el = document.createElement("div");
+  el.className = "card"; el.dataset.id = r.id;
+  const statRows = STATS.map(([k,n]) => `
+    <div class="stat"><label>${n}</label><input type="range" min="0" max="100" data-k="${k}"><input type="number" min="0" max="100" data-k="${k}"></div>
+    <div class="was" data-was="${k}"></div>`).join("");
+  el.innerHTML = `
+    <button class="undo"><span>되돌리기</span></button>
+    <div class="photo"><img loading="lazy" src="img/${r.id}.jpg" alt="${o.name}"><div class="id">${r.id}</div></div>
+    <div class="body">
+      <div class="top"><input class="name" data-k="name"><span class="g ${r.gender}">${r.gender === "f" ? "여" : "남"}</span>
+        <select class="grade" data-k="grade">${[...GRADES].map((g,i) => `<option value="${i}">${g}</option>`).join("")}</select>
+        <input class="age" type="number" min="15" max="35" data-k="age"><span style="font-size:12px;color:var(--dim)">세</span></div>
+      ${statRows}
+      <div class="total">합계 <b class="sum"></b> <span class="sumwas" style="color:var(--loss);font-size:12px"></span></div>
+      <div class="tags">${Object.keys(TAGS).map(t => `<span class="tag" data-t="${t}">${TAGS[t]}</span>`).join("")}</div>
+      <textarea placeholder="메모 (예: 비주얼 더 올리기)"></textarea>
+    </div>`;
+  const set = (k, v) => { r[k] = v; save(); paint(el, r); };
+  el.querySelectorAll("[data-k]").forEach(inp => inp.addEventListener("input", () => {
+    const k = inp.dataset.k;
+    if (k === "name") return set(k, inp.value.trim() || o.name);
+    let v = parseInt(inp.value, 10); if (isNaN(v)) return;
+    if (STATS.some(s => s[0] === k)) v = Math.max(0, Math.min(100, v));
+    set(k, v);
+  }));
+  el.querySelectorAll(".tag").forEach(t => t.addEventListener("click", () => {
+    const tg = t.dataset.t, list = r.tags.slice(), i = list.indexOf(tg);
+    if (i >= 0) list.splice(i, 1); else list.push(tg);
+    set("tags", list);
+  }));
+  const ta = el.querySelector("textarea"); ta.value = memo[r.id] || "";
+  ta.addEventListener("input", () => { memo[r.id] = ta.value; save(); paint(el, r); });
+  el.querySelector(".undo").addEventListener("click", () => {
+    if (!confirm(`${o.name}의 고친 값을 원래대로 되돌릴까요?`)) return;
+    Object.assign(r, JSON.parse(JSON.stringify(o))); save(); paint(el, r);
+  });
+  el.querySelector("img").addEventListener("click", e => { const z = document.getElementById("zoom"); z.querySelector("img").src = e.target.src; z.style.display = "flex"; });
+  paint(el, r);
+  return el;
+}
+function paint(el, r){
+  const o = orig[r.id];
+  el.querySelectorAll("[data-k]").forEach(inp => {
+    const k = inp.dataset.k;
+    if (document.activeElement !== inp) inp.value = r[k];
+    inp.classList.toggle("changed", !same(r[k], o[k]));
+  });
+  STATS.forEach(([k]) => { el.querySelector(`[data-was="${k}"]`).textContent = r[k] !== o[k] ? `원래 ${o[k]} (${r[k] > o[k] ? "+" : ""}${r[k] - o[k]})` : ""; });
+  el.querySelector(".sum").textContent = total(r);
+  el.querySelector(".sumwas").textContent = total(r) !== total(o) ? `(원래 ${total(o)})` : "";
+  el.querySelectorAll(".tag").forEach(t => t.classList.toggle("on", r.tags.includes(t.dataset.t)));
+  el.querySelector(".tags").classList.toggle("changed", !same([...r.tags].sort(), [...o.tags].sort()));
+  el.classList.toggle("dirty", Object.keys(diffOf(r)).length > 0);
+}
+function draw(){
+  const g = document.getElementById("fGender").value, gr = document.getElementById("fGrade").value;
+  const s = document.getElementById("sort").value, q = document.getElementById("q").value.trim(), onlyDirty = document.getElementById("fDirty").checked;
+  const dirty = new Set(dirtyIds());
+  let list = cur.filter(r => (!g || r.gender === g) && (gr === "" || r.grade === +gr) && (!q || r.name.includes(q) || r.id.includes(q)) && (!onlyDirty || dirty.has(r.id)));
+  const key = { id: r => r.id, name: r => r.name, total: r => -total(r), grade: r => -r.grade * 1000 - total(r), age: r => r.age };
+  STATS.forEach(([k]) => key[k] = r => -r[k]);
+  list.sort((a,b) => { const x = key[s](a), y = key[s](b); return x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : 1; });
+  const grid = document.getElementById("grid"); grid.innerHTML = "";
+  list.forEach(r => grid.appendChild(card(r)));
+}
+["fGender","fGrade","sort","fDirty"].forEach(id => document.getElementById(id).addEventListener("change", draw));
+document.getElementById("q").addEventListener("input", draw);
+document.getElementById("zoom").addEventListener("click", e => e.currentTarget.style.display = "none");
+
+document.getElementById("export").addEventListener("click", () => {
+  const changes = cur.map(r => ({ id: r.id, name: orig[r.id].name, changed: diffOf(r), was: Object.fromEntries(Object.keys(diffOf(r)).map(k => [k, orig[r.id][k]])), memo: memo[r.id] || "" }))
+                     .filter(c => Object.keys(c.changed).length || c.memo.trim());
+  const rows = cur.map(r => "    " + JSON.stringify(r)).join(",\n");
+  const text = `{\n  "rows": [\n${rows}\n  ],\n  "editor": ${JSON.stringify({ exported: new Date().toISOString(), changes }, null, 2).replace(/\n/g, "\n  ")}\n}\n`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = "trainees-수정본.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+document.getElementById("import").addEventListener("click", () => document.getElementById("file").click());
+document.getElementById("file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const j = JSON.parse(t); if (!j.rows) throw 0;
+    if (j.editor && j.editor.changes) j.editor.changes.forEach(c => { const r = byId(c.id); if (r) Object.assign(r, c.changed); });
+    else j.rows.forEach(nr => { const r = byId(nr.id); if (r) Object.assign(r, nr); });
+    if (j.editor && j.editor.changes) j.editor.changes.forEach(c => { if (c.memo) memo[c.id] = c.memo; });
+    save(); draw(); alert("불러왔습니다.");
+  }).catch(() => alert("이 파일은 읽을 수 없습니다. 이 페이지에서 내려받은 수정본이나 trainees.json을 골라 주세요."));
+  e.target.value = "";
+});
+document.getElementById("resetAll").addEventListener("click", () => {
+  if (!confirm("고친 값과 메모를 전부 원래대로 되돌릴까요? 되돌리면 다시 살릴 수 없습니다.")) return;
+  cur = ORIGINAL.rows.map(r => JSON.parse(JSON.stringify(r))); memo = {}; save(); draw();
+});
+updateCount(); drawSummary(); draw();
+</script>
+</body>
+</html>
